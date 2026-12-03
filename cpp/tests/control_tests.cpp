@@ -21,4 +21,11 @@ int main() {
   assert(monitor.ingest(11,100).valid);
   Monitor invalid(Settings(1000,900,100));
   assert(!invalid.ingest(1,200).valid);
+  Monitor gap(Settings(1000,2000,100,5));
+  assert(gap.ingest(1,100).valid);
+  Report missing=gap.ingest(7,100);
+  assert(!missing.valid && missing.level==Level::Unknown && missing.ventilation_recommended);
+  assert(gap.ingest(8,100).valid && gap.ingest(8,100).level==Level::Normal);
+  Monitor bad_gap(Settings(1000,2000,100,0));
+  assert(!bad_gap.ingest(1,100).valid);
 }
