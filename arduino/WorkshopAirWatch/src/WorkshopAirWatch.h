@@ -4,9 +4,9 @@
 namespace airwatch {
 enum class Level { Unknown, Normal, Warning, Critical };
 struct Settings {
-  double warning,critical,clear_margin;
-  Settings(double w=1000.0,double c=2000.0,double m=100.0)
-    :warning(w),critical(c),clear_margin(m){}
+  double warning,critical,clear_margin,max_sample_gap_seconds;
+  Settings(double w=1000.0,double c=2000.0,double m=100.0,double gap=10.0)
+    :warning(w),critical(c),clear_margin(m),max_sample_gap_seconds(gap){}
 };
 struct Report {
   bool valid;
@@ -17,8 +17,8 @@ struct Report {
 };
 inline bool valid_settings(const Settings& s) {
   return isfinite(s.warning) && isfinite(s.critical) && isfinite(s.clear_margin) &&
-    s.warning>0 && s.critical>s.warning && s.clear_margin>=0 &&
-    s.clear_margin<s.warning;
+    isfinite(s.max_sample_gap_seconds) && s.warning>0 && s.critical>s.warning &&
+    s.clear_margin>=0 && s.clear_margin<s.warning && s.max_sample_gap_seconds>0;
 }
 class Monitor {
  public:
@@ -27,7 +27,13 @@ class Monitor {
   Report ingest(double timestamp,double ppm) {
     if (!valid_settings(settings_) || !isfinite(timestamp) ||
         (have_time_ && timestamp<=last_timestamp_) || !isfinite(ppm) || ppm<0) {
-      // Unknown is advisory and must not be mistaken for a safe measurement.
+      return Report(false,Level::Unknown,true,true);
+    }
+    if (have_time_ && timestamp-last_timestamp_>settings_.max_sample_gap_seconds) {
+      // Resynchronise time, but fail safe: the missing interval is unknown.
+      // A fresh valid sample is required before leaving Unknown.
+      last_timestamp_=timestamp;
+      level_=Level::Unknown;
       return Report(false,Level::Unknown,true,true);
     }
     Level previous=level_;
