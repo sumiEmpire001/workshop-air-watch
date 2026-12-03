@@ -25,7 +25,7 @@ int main() {
   assert(gap.ingest(1,100).valid);
   Report missing=gap.ingest(7,100);
   assert(!missing.valid && missing.level==Level::Unknown && missing.ventilation_recommended);
-  assert(gap.ingest(8,100).valid && gap.ingest(8,100).level==Level::Normal);
+  Report recovered=gap.ingest(8,100); assert(recovered.valid && recovered.level==Level::Normal);
   Monitor bad_gap(Settings(1000,2000,100,0));
   assert(!bad_gap.ingest(1,100).valid);
 }
