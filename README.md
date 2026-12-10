@@ -10,38 +10,10 @@ Requires Python 3.10+ with no external dependencies.
 python -m unittest discover -s tests -v
 ```
 
-## Example
-
-```python
-from workshop_air_watch import AirMonitor
-monitor = AirMonitor()
-print(monitor.ingest(1, 1200))
-```
-
-GitHub Actions runs the test suite on Python 3.10, 3.12, and 3.13. Real hardware integration and deployment remain future work.
-
 ## C++ Arduino / ESP32 implementation
 
-The Python alarm engine is preserved and its critical-alarm hysteresis ordering
-has been fixed. The C++11 equivalent lives in
-`arduino/WorkshopAirWatch/src/WorkshopAirWatch.h` with unit tests. Levels are
-Normal, Warning, Critical or Unknown on invalid input. An invalid timestamp or
-sample produces an advisory Unknown result recommending investigation.
+The existing Python alarm engine is preserved. The C++11 equivalent and LED-only potentiometer demo remain under `arduino/WorkshopAirWatch`.
 
-An Arduino `IndicatorDemo` maps a **potentiometer** to synthetic PPM and lights
-an LED to indicate advisory ventilation status. It is *not* an air pollution
-monitor, gas leak detector, smoke detector, or safety alarm. The Uno demo uses
-A0/D8; classic ESP32 uses GPIO34/18. Install `arduino/WorkshopAirWatch` as an
-Arduino library and open the packaged example.
+A new `SampleWatchdog.h` provides a fixed-memory freshness gate. It fails closed before the first sample, latches invalid/stale samples, accepts recovery only after a valid sample, validates a nonzero timeout below half the uint32 timer range, and uses unsigned subtraction for millis rollover. The host test covers startup, timeout boundary, stale fault, invalid input, recovery and rollover.
 
-### Build and test C++
-```sh
-cmake -S . -B build
-cmake --build build
-ctest --test-dir build --output-on-failure
-```
-
-GitHub Actions builds the C++ core under GCC and Clang. Firmware compilation
-on physical boards, calibrated sensor integration, alarm latency, wiring,
-long-running timer rollover, and occupational safety compliance remain untested.
-**Never rely on this code for human safety or hazardous air alerts.**
+Build host tests with CMake/CTest. Uno demo pins: A0/D8; classic ESP32: GPIO34/18. This is only an advisory monitor; never rely on it for hazardous-air or life-safety protection. The watchdog is not a certified gas detector, and physical sensors, calibration, interlocks and alarms remain unverified.
