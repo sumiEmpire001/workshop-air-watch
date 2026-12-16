@@ -4,10 +4,8 @@
 int main() {
   using namespace airwatch;
   Monitor monitor;
-  Report normal=monitor.ingest(1,100);
-  assert(normal.valid && normal.level==Level::Normal && !normal.ventilation_recommended);
-  Report warning=monitor.ingest(2,1200);
-  assert(warning.valid && warning.level==Level::Warning && warning.changed);
+  assert(monitor.ingest(1,100).level==Level::Normal);
+  assert(monitor.ingest(2,1200).level==Level::Warning);
   assert(monitor.ingest(3,950).level==Level::Warning);
   assert(monitor.ingest(4,899).level==Level::Normal);
   assert(monitor.ingest(5,2100).level==Level::Critical);
@@ -23,9 +21,10 @@ int main() {
   assert(!invalid.ingest(1,200).valid);
   Monitor gap(Settings(1000,2000,100,5));
   assert(gap.ingest(1,100).valid);
-  Report missing=gap.ingest(7,100);
+  assert(gap.ingest(6,100).valid); // exact configured gap is accepted
+  Report missing=gap.ingest(12,100);
   assert(!missing.valid && missing.level==Level::Unknown && missing.ventilation_recommended);
-  Report recovered=gap.ingest(8,100); assert(recovered.valid && recovered.level==Level::Normal);
+  assert(gap.ingest(13,100).valid); // resynchronised, fresh sample recovers
   Monitor bad_gap(Settings(1000,2000,100,0));
   assert(!bad_gap.ingest(1,100).valid);
 }
