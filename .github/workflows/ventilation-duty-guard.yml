@@ -1,0 +1,15 @@
+name: Ventilation duty guard
+on:
+  push:
+    branches: [main, "portfolio/**"]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  host-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and test (C++11)
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -pedantic cpp/ventilation_duty_guard_test.cpp -o ventilation-guard-test
+          ./ventilation-guard-test
