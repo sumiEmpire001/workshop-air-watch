@@ -4,7 +4,7 @@ namespace airwatch {
 class VentilationDutyGuard {
  public:
   explicit VentilationDutyGuard(uint32_t max_on_ms)
-    : max_on_(max_on_ms), active_(false), fault_(false), started_(0) {}
+    : max_on_(max_on_ms), started_(0), active_(false), fault_(false) {}
   bool permit(uint32_t now_ms, bool sensor_valid, bool request_on) {
     if (!sensor_valid || max_on_ == 0 || max_on_ >= 0x80000000UL) {
       fault_=true; active_=false; return false;
