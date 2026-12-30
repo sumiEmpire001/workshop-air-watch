@@ -13,7 +13,8 @@ class VentilationDutyGuard {
     if (!request_on) { active_=false; return false; }
     if (!active_) { active_=true; started_=now_ms; return true; }
     const uint32_t elapsed=now_ms-started_;
-    if (elapsed >= 0x80000000UL || elapsed > max_on_) {
+    // The configured maximum is a hard upper bound: deny at the boundary.
+    if (elapsed >= 0x80000000UL || elapsed >= max_on_) {
       fault_=true; active_=false; return false;
     }
     return true;
