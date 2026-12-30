@@ -2,8 +2,12 @@
 
 A host-testable C++11 policy guard that bounds continuous ventilation requests.
 Invalid sensor status, invalid timeout configuration, and elapsed-time
-ambiguity fail closed. A trip remains latched until the caller supplies an
-independent safe-confirmation signal to reset it.
+ambiguity fail closed. The configured maximum is a strict upper bound: the
+request is denied once elapsed time reaches the limit. A trip remains latched
+until the caller supplies an independent safe-confirmation signal to reset it.
+
+The elapsed-time calculation uses unsigned subtraction and is rollover-safe
+for intervals shorter than half the uint32 range.
 
 This is an advisory software guard, not a motor driver or air-quality safety
 device. It does not enforce electrical isolation, fan feedback, thermal
